@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programação de uma station Niagara 4.15: 6 fancoils Modbus RTU</title>
+<meta name="description" content="Guia passo a passo, para iniciantes em automação predial, de como programar uma station Niagara (PowerB) que supervisiona 6 fancoils por Modbus RTU. Explica conceitos, rede serial, pontos, alarme, histórico, agendas e a programação das telas Px em XML, com prints e uma tela interativa que mostra o XML de cada elemento. Tutorial ilustrado de supervisório BMS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#4a5b70,#9fb2c7);
+--sky:#4fb3e8;--band:light-dark(#4fb3e8,#123150);--bandink:light-dark(#0c2238,#eaf4fc);
+--org:#ff7a1a;--panel:light-dark(#f2f7fb,#11233a);--line:light-dark(#d5e2ee,#24405f);
+--code:light-dark(#0f2136,#06101c);--codeink:#dbe8f5;--warn:light-dark(#fff1e6,#3a2210);--navy:#1f4e79}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.2vw,52px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:600;margin-bottom:14px}
+h3{font-size:21px;font-weight:600;margin:28px 0 8px}
+p{margin:0 0 14px}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.txt{max-width:70ch}
+header{background:var(--band);color:var(--bandink);padding:40px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:end}
+.hero .lead{font-size:19px;margin:16px 0 22px;max-width:46ch}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:34px}
+.figs div{border-top:3px solid var(--bandink);padding-top:6px}
+.figs b{display:block;font:600 32px/1 Outfit,sans-serif}
+.figs span{font-size:13.5px}
+.shot{display:block;width:100%;height:auto;border-radius:8px 8px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18);cursor:zoom-in}
+nav.toc{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+nav.toc .scroll{display:flex;gap:4px;padding:10px 0}
+nav.toc a{padding:8px 12px;border-radius:6px;text-decoration:none;font-size:14.5px;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);outline:2px solid var(--sky)}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--panel)}
+.step{display:inline-block;background:var(--org);color:#1b0d00;font:600 14px/1 Outfit,sans-serif;padding:6px 10px;border-radius:4px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+figure{margin:0 0 22px}
+figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;background:#fff}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.gloss div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.gloss b{font-family:Outfit,sans-serif;font-size:18px;display:block;margin-bottom:4px}
+.gloss p{margin:0;font-size:15px}
+.arch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto minmax(0,1.4fr);gap:10px;align-items:center;margin:26px 0}
+.box{border:2px solid var(--ink);border-radius:10px;padding:14px;background:var(--bg)}
+.box b{font-family:Outfit,sans-serif;font-size:18px;display:block}
+.box small{display:block;color:var(--mute);font-size:13.5px}
+.arr{text-align:center;font-size:13px;color:var(--mute)}
+.arr i{display:block;font-style:normal;font-size:26px;color:var(--org);line-height:1}
+.fc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.fc span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px;font-size:13px;text-align:center}
+.fc span em{display:block;font-style:normal;font-weight:600;color:var(--org)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 22px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+section.alt th{background:var(--bg)}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.9em;background:var(--panel);padding:1px 5px;border-radius:4px}
+section.alt code{background:var(--bg)}
+.cb{position:relative;margin:10px 0 22px}
+.cb pre{background:var(--code);color:var(--codeink);border-radius:8px;padding:16px;padding-top:50px;margin:0;font:13.5px/1.55 "JetBrains Mono",Consolas,monospace}
+.cb pre code,section.alt .cb pre code{background:none;padding:0;color:inherit;font-size:inherit;overflow-wrap:normal}
+.cb button{position:absolute;top:8px;right:8px}
+button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.cb button{min-height:34px;background:#1d3756;color:#dbe8f5;border-color:#33547a}
+ol.ex{padding-left:22px}ol.ex li{margin-bottom:8px}
+.note{background:var(--warn);border-left:5px solid var(--org);padding:16px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+.note b{font-family:Outfit,sans-serif}
+.tip{border-left:5px solid var(--sky);background:var(--panel);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0}
+section.alt .tip{background:var(--bg)}
+details{margin:12px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.lab{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start;margin-top:18px}
+.cv{position:relative;width:100%;aspect-ratio:1000/620;background:#eef3f8;border:1px solid var(--line);border-radius:6px;overflow:hidden;container-type:inline-size}
+.cv div{position:absolute;display:flex;align-items:center;justify-content:center;font:600 1.25cqw Tahoma,Inter,sans-serif;color:#10223a;cursor:pointer;padding:0 .6cqw;text-align:center;line-height:1.1}
+.cv div.l{justify-content:flex-start;font-weight:400}
+.cv div.h{font-weight:700;color:#1f4e79;font-size:1.4cqw}
+.cv div:hover,.cv div.on{outline:3px solid var(--org);outline-offset:-1px;z-index:2}
+.cv div:focus-visible{outline:3px solid var(--sky);z-index:2}
+.cvt{font-size:14px;color:var(--mute);margin-top:6px}
+#ex h3{margin-top:0}
+.prob li{margin-bottom:10px}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(5,12,22,.85)}
+dialog img{display:block;max-width:96vw;max-height:88vh;border-radius:6px;background:#fff}
+dialog button{margin-top:8px;background:#10223a;color:#fff;border-color:#33547a}
+footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
+@media(max-width:860px){.hero,.two,.lab{grid-template-columns:minmax(0,1fr)}.arch{grid-template-columns:minmax(0,1fr)}.arr i{transform:rotate(90deg)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.cv div{font-size:1.6cqw}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header>
+  <div class="w hero">
+    <div>
+      <h1>Um computador, um par de fios e seis fancoils na tela</h1>
+      <p class="lead">Como programar uma station no PowerB (Niagara 4.15), passo a passo: rede Modbus, pontos, alarme, histórico, agendas e telas em XML, linha por linha.</p>
+      <div class="figs">
+        <div><b>6</b><span>fancoils no Modbus RTU</span></div>
+        <div><b>48</b><span>pontos lidos (8 por fancoil)</span></div>
+        <div><b>7</b><span>telas Px em XML</span></div>
+        <div><b>30 °C</b><span>limite do alarme</span></div>
+      </div>
+    </div>
+    <img class="shot" src="img/p260.jpg" width="552" height="307" alt="Tela inicial do supervisório: logo Mercato, título Climatização HVAC, quatro botões de fancoils da área de vendas, dois do estoque, temperaturas e botão vermelho do console de alarmes">
+  </div>
+</header>
+
+<nav class="toc" aria-label="Seções"><div class="w scroll">
+  <a href="#conceitos">Conceitos</a><a href="#arquitetura">Como tudo se liga</a><a href="#station">1 Station</a><a href="#modbus">2 Rede Modbus</a><a href="#fancoils">3 Fancoils</a><a href="#pontos">4 Pontos</a><a href="#alarme">5 Alarme</a><a href="#historico">6 Histórico</a><a href="#agenda">7 Agendas</a><a href="#telas">8 Telas Px</a><a href="#xml">9 O XML por dentro</a><a href="#navegador">10 Navegador</a>
+</div></nav>
+
+<section id="conceitos" class="alt"><div class="w">
+  <h2>Primeiro, as palavras que você vai ouvir</h2>
+  <p class="txt">Automação predial é o sistema que vigia e comanda os equipamentos de um prédio (ar-condicionado, iluminação, bombas) a partir de um computador. Esse computador é o <b>supervisório</b>, e é ele que este guia ensina a programar. Estes termos aparecem em todo o guia:</p>
+  <div class="gloss">
+    <div><b>Fancoil (MFC)</b><p>Aparelho de ar-condicionado que fica no ambiente. Um ventilador sopra o ar por uma serpentina de água gelada. Ele tem um controlador próprio, e é com esse controlador que o supervisório conversa.</p></div>
+    <div><b>Niagara / PowerB</b><p>Software de supervisão da Tridium. PowerB é o nome que a Mercato dá à versão dela, aqui a 4.15.</p></div>
+    <div><b>Station</b><p>É o programa que fica rodando o tempo todo e faz o trabalho: lê os fancoils, gera alarmes, grava histórico e entrega as telas. Toda a configuração fica num arquivo só, o <code>config.bog</code>.</p></div>
+    <div><b>Workbench</b><p>É o editor. Você usa o Workbench para configurar a station, como se fosse a "IDE" do Niagara.</p></div>
+    <div><b>Componente e slot</b><p>Dentro da station tudo é uma árvore, parecida com pastas. Por exemplo: <code>Drivers › ModbusAsyncNetwork › MFC_Mercado_01 › points › TemperaturaAmbiente</code>.</p></div>
+    <div><b>ORD</b><p>É o "endereço" de qualquer coisa no Niagara, como uma URL. <code>station:|slot:/Supermercado</code> quer dizer "dentro da station, o componente Supermercado".</p></div>
+    <div><b>Modbus RTU</b><p>Protocolo de comunicação serial do tipo mestre e escravo. A station (mestre) pergunta e cada fancoil (escravo) responde quando é chamado pelo seu <b>endereço</b>, que vai de 1 a 247.</p></div>
+    <div><b>RS-485 e COM1</b><p>O fio de verdade é um par trançado que passa por todos os fancoils, um depois do outro. No computador, ele chega numa porta serial, aqui a COM1.</p></div>
+    <div><b>Baud rate</b><p>Velocidade da conversa, em bits por segundo. Aqui é 38400. O mestre e todos os escravos precisam usar a mesma, senão ninguém se entende.</p></div>
+    <div><b>Registrador holding</b><p>Uma "gaveta" numerada de 16 bits na memória do fancoil. Um número com vírgula (float) ocupa duas gavetas seguidas.</p></div>
+    <div><b>Ponto</b><p>O componente que representa uma variável. <b>NumericPoint</b> só lê o valor. <b>NumericWritable</b> também escreve, e é o que usamos para setpoints.</p></div>
+    <div><b>Setpoint</b><p>O valor que você quer, por exemplo 23 °C. O controlador do fancoil trabalha para chegar nele.</p></div>
+    <div><b>Extensão</b><p>Uma peça que você "pendura" num ponto para dar uma função extra a ele, como um alarme ou um histórico.</p></div>
+    <div><b>Px</b><p>O arquivo de uma tela gráfica do Niagara. Por dentro ele é texto em XML.</p></div>
+    <div><b>Binding</b><p>A ligação entre um elemento da tela e um ponto da station. É ele que faz o número da tela mudar quando a temperatura muda.</p></div>
+  </div>
+</div></section>
+
+<section id="arquitetura"><div class="w">
+  <h2>Como tudo se liga</h2>
+  <p class="txt">O dado faz sempre o mesmo caminho. O fancoil mede a temperatura e guarda o valor num registrador. A station pergunta pela COM1 e recebe a resposta. O valor entra no ponto, passa pelo alarme e pelo histórico e aparece na tela.</p>
+  <div class="arch">
+    <div class="box"><b>Operador</b><small>Navegador em https://localhost ou Workbench</small></div>
+    <div class="arr"><i>→</i>telas e comandos</div>
+    <div class="box"><b>Station</b><small>Faz leitura, alarme, histórico, agendas e telas.</small></div>
+    <div class="arr"><i>→</i>COM1 · RS-485<br>38400 bps</div>
+    <div class="box"><b>6 fancoils (escravos Modbus)</b>
+      <div class="fc">
+        <span>Mercado_01<em>end. 1</em></span><span>Mercado_02<em>end. 2</em></span><span>Mercado_03<em>end. 3</em></span>
+        <span>Mercado_04<em>end. 4</em></span><span>Estoque_01<em>end. 5</em></span><span>Estoque_02<em>end. 6</em></span>
+      </div>
+    </div>
+  </div>
+  <div class="tip txt">Nos prints, as telas mostram <b>0,0</b> com fundo laranja porque não há fancoils ligados na COM1: é o jeito do Niagara avisar que o ponto está em falha, sem comunicação. Com os equipamentos ligados, os valores reais aparecem nos mesmos lugares.</div>
+</div></section>
+
+<section id="station" class="alt"><div class="w">
+  <span class="step">Passo 1</span>
+  <h2>Criar a station</h2>
+  <div class="two">
+    <div class="txt">
+      <p>No Workbench, o caminho é <b>Tools › New Station</b>. O assistente pede:</p>
+      <ol class="ex">
+        <li><b>Station Name</b>: por exemplo <code>MinhaStation</code>, sem espaço e sem acento.</li>
+        <li><b>Template</b>: <code>NewControllerStation</code>, que já vem com os serviços básicos (alarme, histórico, usuários, web).</li>
+        <li><b>Senha do admin</b>: defina uma senha forte.</li>
+      </ol>
+      <p>A station é criada na pasta <code>stations</code> do User Home do Workbench. Para rodar, inicie pelo Console do Workbench com o comando <code>station MinhaStation</code>.</p>
+      <div class="note"><b>Cuidado:</b> iniciada assim, a station para quando o PowerB é fechado.</div>
+      <p>Para mexer na station, você abre uma conexão com ela (Fox, porta 4911) e entra com o admin. Tudo o que você altera fica na memória até você usar <b>Save</b> na station, que grava o <code>config.bog</code>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="modbus"><div class="w">
+  <span class="step">Passo 2</span>
+  <h2>A rede Modbus: COM1 a 38400</h2>
+  <div class="two">
+    <div class="txt">
+      <p>Na <b>Palette</b> (a caixa de peças do Workbench), abra o módulo <code>modbusAsync</code> e arraste um <b>ModbusAsyncNetwork</b> para dentro de <code>Drivers</code>. Essa rede é o "mestre" que vai conversar com os fancoils.</p>
+      <p>Depois, na <b>Property Sheet</b> da rede, ajuste a <b>Serial Port Config</b>:</p>
+      <table class="stack">
+        <thead><tr><th>Campo</th><th>Valor</th><th>Por quê</th></tr></thead>
+        <tbody>
+          <tr><td>Port Name</td><td><code>COM1</code></td><td>É a porta onde o par RS-485 está ligado.</td></tr>
+          <tr><td>Baud Rate</td><td><code>Baud38400</code></td><td>É a velocidade configurada nos fancoils deste exemplo. O padrão é 9600.</td></tr>
+          <tr><td>Data Bits / Stop Bits / Parity</td><td>8 / 1 / None</td><td>É o formato "8N1", o mais comum. Precisa ser igual ao dos fancoils.</td></tr>
+          <tr><td>Modbus Data Mode</td><td><code>Rtu</code></td><td>RTU é o modo binário do Modbus serial.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <figure><img src="img/p022.jpg" width="590" height="344" alt="Property Sheet da ModbusAsyncNetwork mostrando Serial Port Config ainda com none, 9600"><figcaption>Antes: a rede nova vem sem porta e a 9600.</figcaption></figure>
+      <figure><img src="img/p024.jpg" width="413" height="147" alt="Serial Port Config com Port Name COM1 e Baud Rate Baud38400"><figcaption>Depois: COM1 e Baud38400.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section id="fancoils" class="alt"><div class="w">
+  <span class="step">Passo 3</span>
+  <h2>Os 6 fancoils, cada um com seu endereço</h2>
+  <div class="two">
+    <div class="txt">
+      <p>Cada fancoil vira um <b>ModbusAsyncDevice</b> dentro da rede. O que realmente importa é o <b>Device Address</b>, o número que a station usa para chamar aquele fancoil no fio. Se dois fancoils tiverem o mesmo endereço, as respostas colidem.</p>
+      <table class="stack">
+        <thead><tr><th>Nome</th><th>Onde fica</th><th>Endereço</th></tr></thead>
+        <tbody>
+          <tr><td>MFC_Mercado_01</td><td>Área de vendas</td><td>1</td></tr>
+          <tr><td>MFC_Mercado_02</td><td>Área de vendas</td><td>2</td></tr>
+          <tr><td>MFC_Mercado_03</td><td>Área de vendas</td><td>3</td></tr>
+          <tr><td>MFC_Mercado_04</td><td>Área de vendas</td><td>4</td></tr>
+          <tr><td>MFC_Estoque_01</td><td>Estoque</td><td>5</td></tr>
+          <tr><td>MFC_Estoque_02</td><td>Estoque</td><td>6</td></tr>
+        </tbody>
+      </table>
+      <p>Monte o primeiro fancoil completo (pontos, alarme, histórico). Depois faça os outros cinco <b>duplicando</b> o primeiro e trocando o nome e o endereço. Economiza tempo e mantém o padrão, mas confira cada cópia.</p>
+    </div>
+    <figure><img src="img/p096.jpg" width="438" height="90" alt="Device MFC_Estoque_01 com Device Address 5"><figcaption>O MFC_Estoque_01 recebendo o endereço 5.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="pontos"><div class="w">
+  <span class="step">Passo 4</span>
+  <h2>Os pontos: as 8 variáveis de cada fancoil</h2>
+  <p class="txt">Abra o fancoil, entre em <code>points</code> e use o <b>Modbus Client Point Manager</b> (botão <b>New</b>). Cada ponto aponta para um registrador do mapa Modbus do fancoil. Todos usam registradores <b>Holding</b> com endereço em decimal:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Ponto</th><th>Tipo</th><th>Endereço</th><th>Dado</th><th>O que é</th></tr></thead>
+    <tbody>
+      <tr><td>TemperaturaAmbiente</td><td>NumericPoint</td><td>0</td><td>Float</td><td>Temperatura medida no ambiente (só leitura)</td></tr>
+      <tr><td>Pressao</td><td>NumericPoint</td><td>14</td><td>Float</td><td>Pressão</td></tr>
+      <tr><td>Ventilador</td><td>NumericPoint</td><td>55</td><td>Integer</td><td>Estado ou velocidade do ventilador</td></tr>
+      <tr><td>VAG</td><td>NumericPoint</td><td>72</td><td>Float</td><td>Abertura da válvula de água gelada</td></tr>
+      <tr><td>Inversor</td><td>NumericPoint</td><td>76</td><td>Float</td><td>Saída do inversor de frequência do motor</td></tr>
+      <tr><td>SetpointRefrig</td><td>NumericWritable</td><td>100</td><td>Float</td><td>Temperatura desejada (escrita)</td></tr>
+      <tr><td>SetpointPressao</td><td>NumericWritable</td><td>110</td><td>Float</td><td>Pressão desejada (escrita)</td></tr>
+      <tr><td>Modo</td><td>NumericWritable</td><td>150</td><td>Integer</td><td>1 liga, 0 desliga (quem comanda é a agenda)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="two">
+    <div class="txt">
+      <p><b>Por que alguns são Float e outros Integer?</b> Temperatura tem casa decimal (23,5 °C), então precisa de float, que ocupa dois registradores seguidos (0 e 1, por exemplo). Modo é só 0 ou 1, então um inteiro de um registrador basta.</p>
+      <p><b>Por que os setpoints são NumericWritable?</b> Porque o operador precisa mudar o valor pela tela. Um NumericPoint é só leitura; um NumericWritable aceita comandos e manda o valor novo para o fancoil.</p>
+      <figure><img src="img/p041.jpg" width="438" height="126" alt="Configuração do ponto TemperaturaAmbiente: Numeric Point, Decimal 0, Holding, Float Type"><figcaption>TemperaturaAmbiente: endereço 0, Holding, Float.</figcaption></figure>
+      <figure><img src="img/p052.jpg" width="511" height="161" alt="Setpoints SetpointRefrig no endereço 100 e SetpointPressao no endereço 110, ambos Numeric Writable Float"><figcaption>Os dois setpoints como Numeric Writable.</figcaption></figure>
+    </div>
+    <figure><img src="img/p055.jpg" width="595" height="172" alt="Lista de pontos do MFC_Mercado_01 no Database do Point Manager com os 8 pontos"><figcaption>Os 8 pontos prontos no MFC_Mercado_01.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="alarme" class="alt"><div class="w">
+  <span class="step">Passo 5</span>
+  <h2>Alarme: temperatura acima de 30 °C</h2>
+  <div class="two">
+    <div class="txt">
+      <p>Na Palette <code>alarm</code>, arraste um <b>OutOfRangeAlarmExt</b> (alarme de "fora da faixa") para dentro do ponto <code>TemperaturaAmbiente</code>. Ele fica vigiando o valor:</p>
+      <ul>
+        <li><b>High Limit = 30</b>: passou de 30, dispara.</li>
+        <li><b>High Limit Enable</b> marcado e Low Limit desmarcado, porque só nos interessa o lado alto.</li>
+        <li><b>Deadband = 0,5</b>: o alarme só volta ao normal quando a temperatura cai abaixo de 29,5. Sem isso, um valor oscilando em 30,0 e 30,1 ficaria ligando e desligando o alarme sem parar.</li>
+        <li><b>High Limit Text</b>: "Temperatura acima de 30 C", que é a mensagem que aparece no console.</li>
+        <li><b>Alarm Class</b>: <code>defaultAlarmClass</code>, o "canal" por onde o alarme viaja.</li>
+      </ul>
+      <h3>Para onde o alarme vai: o console</h3>
+      <p>Um alarme precisa de um destino. Em <code>Services › AlarmService</code>, adicione um <b>ConsoleRecipient</b> e crie um <b>link</b> da saída <i>Alarm</i> da classe de alarme para a entrada <i>Route Alarm</i> do console. Assim, todo alarme dessa classe aparece no Console de Alarmes, que a tela abre como popup.</p>
+    </div>
+    <div>
+      <figure><img src="img/p071.jpg" width="420" height="301" alt="Propriedades do Out Of Range Algorithm com High Limit 30, Deadband 0,5 e texto Temperatura acima de 30 C"><figcaption>As propriedades do alarme.</figcaption></figure>
+      <figure><img src="img/p232.jpg" width="307" height="274" alt="Janela de link entre Default Alarm Class e ConsoleRecipient, com Route Alarm destacado"><figcaption>O link entre a classe de alarme e o ConsoleRecipient.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section id="historico"><div class="w">
+  <span class="step">Passo 6</span>
+  <h2>Histórico: a temperatura gravada a cada 2 minutos</h2>
+  <div class="two">
+    <div class="txt">
+      <p>Na Palette <code>history</code>, arraste um <b>NumericInterval</b> para dentro de <code>TemperaturaAmbiente</code>. "Interval" quer dizer que ele grava em intervalos fixos de tempo, não só quando o valor muda.</p>
+      <ul>
+        <li><b>Interval = 00000h 02m 00s</b>: um registro a cada 2 minutos.</li>
+        <li><b>Enabled = true</b>: sem isso a extensão existe mas <b>não grava nada</b>.</li>
+        <li><b>History Name</b> <code>%parent.parent.parent.name%_%parent.name%</code>: cada <code>%parent…%</code> sobe um nível na árvore. O resultado é <code>MFC_Mercado_01_TemperaturaAmbiente</code>, um nome único por fancoil.</li>
+      </ul>
+      <div class="note"><b>Atenção:</b> o padrão do Niagara é <code>Enabled = false</code>. Confira esse campo em todos os fancoils, inclusive nos duplicados.</div>
+    </div>
+    <figure><img src="img/p085.jpg" width="420" height="189" alt="Propriedades da extensão NumericInterval com Enabled true e Interval de 2 minutos"><figcaption>A extensão de histórico com Enabled = true e intervalo de 2 minutos.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="agenda" class="alt"><div class="w">
+  <span class="step">Passo 7</span>
+  <h2>Agendas: segunda a sábado, das 08:00 às 21:00</h2>
+  <div class="two">
+    <div class="txt">
+      <p>Crie uma pasta <code>Programacao</code> com seis <b>NumericSchedule</b> (Palette <code>schedule</code>), uma por fancoil: <code>Agenda_MFC_Mercado_01</code> até <code>Agenda_MFC_Estoque_02</code>.</p>
+      <p>Na aba <b>Weekly Schedule</b> de cada agenda, desenhe um bloco das 08:00 às 21:00 de segunda a sábado, com saída <b>1</b>. Fora desse horário e no domingo vale a <b>Default Output</b>, que é <b>0</b>.</p>
+      <h3>Como a agenda liga o fancoil</h3>
+      <p>Um link leva a saída <code>Out</code> da agenda para a entrada <code>In10</code> do ponto <code>Modo</code>. Quando a agenda diz 1, o Modo vira 1 e o fancoil liga.</p>
+      <p><b>Por que In10?</b> Todo ponto Writable do Niagara tem 16 entradas com prioridade: In1 é a mais forte e In16 a mais fraca. Vence a de menor número que tiver valor. Ligar a agenda na In10 deixa espaço acima dela: um comando de emergência (In1) ou um override manual do operador (In8) passam por cima da agenda quando for preciso.</p>
+      <p>Nas telas, as agendas são editadas <b>por popup</b>: não há uma tela própria para elas, e o caminho é o botão "Agenda de Funcionamento" na tela de cada fancoil.</p>
+    </div>
+    <div>
+      <figure><img src="img/p318.jpg" width="540" height="310" alt="Agenda semanal no navegador com blocos verdes de segunda a sábado das 08:00 às 21:00 e valor 1,0"><figcaption>A agenda aberta pelo popup no navegador: blocos de seg a sáb, 08:00–21:00.</figcaption></figure>
+      <figure><img src="img/p125.jpg" width="697" height="146" alt="Lista das seis agendas NumericSchedule na pasta Programacao"><figcaption>As seis agendas na pasta Programacao.</figcaption></figure>
+      <figure><img src="img/p141.jpg" width="310" height="257" alt="Janela de link com Out da Agenda_MFC_Mercado_02 ligado a In10 do Modo"><figcaption>O link Out → In10 do Modo.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section id="telas"><div class="w">
+  <span class="step">Passo 8</span>
+  <h2>Telas Px: o que o operador vê</h2>
+  <div class="two">
+    <div class="txt">
+      <p>Uma tela no Niagara tem duas partes:</p>
+      <ol class="ex">
+        <li><b>O arquivo .px</b>, que é o desenho da tela em XML. Ele fica nos arquivos da station, na pasta <code>px</code>: <code>Tela_Inicial.px</code>, <code>Fancoil.px</code> e mais cinco <code>Fancoil_MFC_….px</code>.</li>
+        <li><b>A PxView</b>, uma "vista" pendurada num componente que diz "quando abrirem este componente, mostre este arquivo". Cada fancoil tem uma vista <code>Tela_Fancoil</code>, e a pasta <code>Supermercado</code> tem a vista <code>Tela_Inicial</code>.</li>
+      </ol>
+      <p>Para criar a vista, clique com o botão direito no componente e use <b>Views › New View</b>. Preencha o <b>View Name</b> e aponte o <b>Px File</b> para o arquivo, por exemplo <code>file:^px/Fancoil.px</code>. O <code>^</code> quer dizer "a partir da raiz dos arquivos da station".</p>
+      <h3>Por que escrever o XML à mão</h3>
+      <p>Dá para montar a tela arrastando peças no editor gráfico (Px Editor). Aqui o XML é escrito direto no editor de texto do Workbench, porque são 7 telas quase iguais e no texto as posições e os endereços ficam exatos e fáceis de copiar.</p>
+      <p>Para abrir o arquivo como texto, use <b>Ctrl+L</b> e digite este ORD:</p>
+      <div class="cb"><pre><code>local:|foxs:|station:|file:^px/Fancoil.px|view:workbench:TextFileEditor</code></pre><button type="button" data-copy>Copiar</button></div>
+      <p>Edite, salve com <b>Ctrl+S</b> e reabra a vista do componente para ver o resultado.</p>
+    </div>
+    <div>
+      <figure><img src="img/p162.jpg" width="408" height="90" alt="Janela New Px View com View Name Tela_Fancoil e Px File file:^px/Fancoil.px"><figcaption>Criando a vista Tela_Fancoil apontando para o Fancoil.px.</figcaption></figure>
+      <figure><img src="img/p214.jpg" width="986" height="384" alt="Editor de texto do Workbench mostrando o XML do Fancoil.px"><figcaption>O Fancoil.px aberto no editor de texto do Workbench, ainda no começo.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section id="xml" class="alt"><div class="w">
+  <span class="step">Passo 9</span>
+  <h2>O XML por dentro, linha por linha</h2>
+  <p class="txt">XML é texto com etiquetas, as <b>tags</b>. Cada uma abre com <code>&lt;Nome …&gt;</code> e fecha com <code>&lt;/Nome&gt;</code>, ou fecha nela mesma com <code>/&gt;</code>. Tudo o que está entre a abertura e o fechamento fica "dentro" dela. As informações dentro da tag, como <code>text="Pressao"</code>, são os <b>atributos</b>.</p>
+
+  <h3>Experimente: clique num elemento da tela</h3>
+  <p class="txt">Abaixo está a tela do fancoil desenhada com as mesmas coordenadas do arquivo de verdade. Clique em qualquer retângulo para ver o XML que o cria e o que cada parte faz.</p>
+  <div class="lab">
+    <div><div class="cv" id="cv" role="group" aria-label="Desenho da tela do fancoil"></div><p class="cvt">Área de desenho de 1000 × 620. O canto de cima à esquerda é o ponto 0,0.</p></div>
+    <div id="ex" aria-live="polite"><h3 id="exT"></h3><p id="exP"></p><div class="cb"><pre><code id="exC"></code></pre><button type="button" data-copy>Copiar</button></div></div>
+  </div>
+
+  <h3>1. Cabeçalho e módulos</h3>
+  <div class="cb"><pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;px version="1.0" media="workbench:WbPxMedia"&gt;
+&lt;import&gt;
+  &lt;module name="baja"/&gt;
+  &lt;module name="bajaui"/&gt;
+  &lt;module name="converters"/&gt;
+  &lt;module name="gx"/&gt;
+  &lt;module name="kitPx"/&gt;
+&lt;/import&gt;</code></pre><button type="button" data-copy>Copiar</button></div>
+  <ol class="ex txt">
+    <li>A primeira linha avisa que o arquivo é XML com acentos em UTF-8.</li>
+    <li><code>&lt;px … media="workbench:WbPxMedia"&gt;</code> abre a tela. A "mídia" diz para quem ela foi feita, e a do Workbench também funciona no navegador.</li>
+    <li><code>&lt;import&gt;</code> lista os módulos de onde vêm as peças: <code>bajaui</code> (Label, BoundLabel, painéis), <code>converters</code> (ObjectToString), <code>gx</code> (cores, fontes, bordas) e <code>kitPx</code> (PopupBinding).</li>
+  </ol>
+
+  <h3>2. A área de desenho</h3>
+  <div class="cb"><pre><code>&lt;content&gt;
+&lt;ScrollPane&gt;
+  &lt;CanvasPane name="content" viewSize="1000.0,620.0" scale="fitRatio"
+              minScaleFactor="0.5" maxScaleFactor="1.0"&gt;
+    … tudo o que aparece na tela fica aqui dentro …
+  &lt;/CanvasPane&gt;
+&lt;/ScrollPane&gt;
+&lt;/content&gt;</code></pre><button type="button" data-copy>Copiar</button></div>
+  <ol class="ex txt">
+    <li><code>ScrollPane</code> cria barras de rolagem se a janela for pequena.</li>
+    <li><code>CanvasPane</code> é a "folha" de 1000 por 620 onde as peças são posicionadas por coordenadas.</li>
+    <li><code>scale="fitRatio"</code> estica ou encolhe a folha para caber na janela sem distorcer, entre 50% e 100% do tamanho.</li>
+  </ol>
+
+  <h3>3. Label: texto fixo e retângulos coloridos</h3>
+  <div class="cb"><pre><code>&lt;Label layout="0.0,0.0,1000.0,620.0" background="#eef3f8" text=""/&gt;
+&lt;Label layout="0.0,0.0,1000.0,70.0" background="#1f4e79" foreground="#ffffff"
+       font="bold 20.0pt Tahoma"
+       text="Supermercado Mercato - Fancoil MFC_Mercado_01 (Area de Vendas)"/&gt;
+&lt;Label layout="60.0,175.0,260.0,32.0" font="12.0pt Tahoma" halign="left" text="Pressao"/&gt;</code></pre><button type="button" data-copy>Copiar</button></div>
+  <ol class="ex txt">
+    <li><code>layout="x,y,largura,altura"</code> é a posição e o tamanho, em pontos da folha. <code>60,175,260,32</code> quer dizer: 60 da esquerda, 175 do topo, 260 de largura e 32 de altura.</li>
+    <li>A ordem no arquivo importa. O que vem primeiro é desenhado primeiro e fica por baixo. Por isso o fundo azul-claro de 1000×620 é a primeira linha.</li>
+    <li><code>background</code> é a cor de fundo e <code>foreground</code> a cor da letra, em hexadecimal (<code>#1f4e79</code> é o azul-marinho do cabeçalho).</li>
+    <li><code>halign="left"</code> alinha o texto à esquerda; sem ele, o texto fica centralizado.</li>
+    <li>Para escrever <code>&gt;</code> dentro de um texto, o XML exige <code>&amp;gt;</code>. Já o símbolo de grau entra como <code>&amp;#176;</code>.</li>
+  </ol>
+
+  <h3>4. BoundLabel: o número que muda sozinho</h3>
+  <div class="cb"><pre><code>&lt;BoundLabel layout="330.0,130.0,200.0,32.0" background="#ffffff"
+            border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma"&gt;
+  &lt;BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/TemperaturaAmbiente"&gt;
+    &lt;ObjectToString name="text" format="%out.value% &amp;#176;C"/&gt;
+  &lt;/BoundLabelBinding&gt;
+&lt;/BoundLabel&gt;</code></pre><button type="button" data-copy>Copiar</button></div>
+  <ol class="ex txt">
+    <li><code>BoundLabel</code> é um Label "amarrado" a um ponto da station.</li>
+    <li><code>BoundLabelBinding ord="…"</code> é a amarração. O ORD é o caminho do ponto na árvore, igual ao que você vê na barra de endereço do Workbench.</li>
+    <li><code>ObjectToString name="text"</code> transforma o ponto em texto e coloca no atributo <code>text</code> do BoundLabel.</li>
+    <li><code>format="%out.value% &amp;#176;C"</code>: <code>%out.value%</code> é substituído pelo valor da saída do ponto, e depois vem " °C". Resultado: "23,5 °C".</li>
+    <li>Se o ponto entra em falha, o Niagara pinta o fundo de laranja sozinho. É o efeito de status, que você vê nos prints.</li>
+  </ol>
+
+  <h3>5. Setpoints editáveis</h3>
+  <div class="two">
+    <div class="txt">
+      <div class="cb"><pre><code>&lt;BoundLabel layout="330.0,405.0,200.0,32.0" background="#fff2cc"
+            border="1.0 solid #bf9000" font="bold 12.0pt Tahoma"&gt;
+  &lt;BoundLabelBinding ord="station:|slot:/…/MFC_Mercado_01/points/SetpointRefrig"&gt;
+    &lt;ObjectToString name="text" format="%out.value% &amp;#176;C"/&gt;
+  &lt;/BoundLabelBinding&gt;
+&lt;/BoundLabel&gt;</code></pre><button type="button" data-copy>Copiar</button></div>
+      <p>É o mesmo BoundLabel, só com fundo amarelo para o operador perceber que ali dá para mexer. O que torna o valor editável é o ponto ser um <b>NumericWritable</b>: o Niagara oferece os comandos dele no clique com o botão direito. Para mudar o setpoint, clique com o botão direito no valor, escolha <b>Set</b> e digite o número novo.</p>
+    </div>
+    <figure><img src="img/p262.jpg" width="552" height="346" alt="Menu de botão direito sobre o setpoint mostrando Emergency Override, Emergency Auto, Override, Auto e Set"><figcaption>Botão direito no setpoint: os comandos do NumericWritable, com o Set por último.</figcaption></figure>
+  </div>
+
+  <h3>6. Botão que abre popup</h3>
+  <div class="cb"><pre><code>&lt;BoundLabel layout="620.0,130.0,320.0,50.0" background="#2e75b6" foreground="#ffffff" …&gt;
+  &lt;BoundLabelBinding ord="station:|slot:/Programacao/Agenda_MFC_Mercado_01" popupEnabled="false"&gt;
+    &lt;ObjectToString name="text" format="Agenda de Funcionamento"/&gt;
+  &lt;/BoundLabelBinding&gt;
+  &lt;PopupBinding ord="station:|slot:/Programacao/Agenda_MFC_Mercado_01"
+                title="Agenda - MFC_Mercado_01" position="80.0,60.0" size="900.0,600.0"/&gt;
+&lt;/BoundLabel&gt;</code></pre><button type="button" data-copy>Copiar</button></div>
+  <ol class="ex txt">
+    <li>O "botão" é um BoundLabel azul. O <code>format</code> aqui é um texto fixo, sem <code>%…%</code>, então ele só escreve "Agenda de Funcionamento".</li>
+    <li><code>popupEnabled="false"</code> desliga o popup automático do binding de texto, para não abrir duas janelas.</li>
+    <li><code>PopupBinding</code> (do módulo kitPx) faz o clique abrir o componente do <code>ord</code> numa janela por cima da tela, com o <code>title</code>, a <code>position</code> e o <code>size</code> indicados. Abrir uma agenda mostra o editor de agenda dela.</li>
+    <li>O botão vermelho "Console de Alarmes" é igual, só que o ord aponta para <code>station:|slot:/Services/AlarmService/ConsoleRecipient</code>.</li>
+  </ol>
+  <div class="two">
+    <figure><img src="img/p240.jpg" width="531" height="356" alt="Popup Agenda - MFC_Mercado_01 aberto por cima da tela do fancoil com o calendário da agenda"><figcaption>O popup da agenda aberto por cima da tela.</figcaption></figure>
+    <figure><img src="img/p241.jpg" width="592" height="356" alt="Popup Console de Alarmes com o AX Alarm Console vazio"><figcaption>O popup do console de alarmes (vazio porque nenhum alarme disparou).</figcaption></figure>
+  </div>
+
+  <h3>7. Botão que navega para outra tela</h3>
+  <div class="cb"><pre><code>&lt;BoundLabelBinding ord="station:|slot:/Supermercado"
+                   hyperlink="station:|slot:/Supermercado" popupEnabled="false"&gt;
+  &lt;ObjectToString name="text" format="Voltar a Tela Inicial"/&gt;
+&lt;/BoundLabelBinding&gt;</code></pre><button type="button" data-copy>Copiar</button></div>
+  <p class="txt"><code>hyperlink</code> faz o clique <b>trocar de tela</b>, em vez de abrir uma janela por cima. Ir para <code>/Supermercado</code> abre a vista padrão da pasta, a Tela_Inicial. Na Tela_Inicial os botões dos fancoils usam o mesmo truque com o caminho de cada fancoil, e ainda têm <code>statusEffect="none"</code> para o botão não ficar laranja quando o fancoil está sem comunicação.</p>
+
+  <h3>8. Uma tela para cada fancoil</h3>
+  <p class="txt">As seis telas de fancoil são cópias do mesmo arquivo. Só mudam o título e o nome do fancoil dentro dos ORDs (por exemplo, <code>MFC_Mercado_01</code> vira <code>MFC_Estoque_02</code>). Cada fancoil tem a sua vista <code>Tela_Fancoil</code> apontando para o seu arquivo.</p>
+  <div class="two">
+    <figure><img src="img/p239.jpg" width="552" height="345" alt="Tela do fancoil MFC_Mercado_01 no Workbench com leituras, setpoints e três botões"><figcaption>Resultado: a Tela_Fancoil do MFC_Mercado_01 no Workbench.</figcaption></figure>
+    <figure><img src="img/p260.jpg" width="552" height="307" alt="Tela inicial com logo Mercato e botões para os seis fancoils"><figcaption>Resultado: a Tela_Inicial, com um botão e a temperatura de cada fancoil.</figcaption></figure>
+  </div>
+
+  <details><summary>Ver o Fancoil.px completo</summary><div class="cb"><pre><code data-src="fancoil"></code></pre><button type="button" data-copy>Copiar</button></div></details>
+  <details><summary>Ver o Tela_Inicial.px completo</summary><div class="cb"><pre><code data-src="inicial"></code></pre><button type="button" data-copy>Copiar</button></div></details>
+</div></section>
+
+<section id="navegador"><div class="w">
+  <span class="step">Passo 10</span>
+  <h2>Abrir no navegador, já na tela inicial</h2>
+  <div class="two">
+    <div class="txt">
+      <p>A station também é um servidor web. No computador onde ela roda, abra <code>https://localhost</code>. O navegador mostra um aviso porque o certificado inicial da station é autoassinado; em produção, instale um certificado confiável.</p>
+      <p>Depois do login com o admin, as mesmas telas Px aparecem no navegador, sem instalar nada.</p>
+      <h3>O Nav File: a página inicial do usuário</h3>
+      <p>Sem um Nav File, o navegador abre na árvore de configuração. Para abrir direto na Tela_Inicial, crie o arquivo <code>Supermercado.nav</code>, que é um menu de navegação também em XML:</p>
+      <div class="cb"><pre><code>&lt;nav version='1.0'&gt;
+&lt;node name='Tela Inicial' ord='station:|slot:/Supermercado|view:Tela_Inicial'
+      icon='module://icons/x16/home.png'&gt;
+  &lt;node name='Fancoil MFC_Mercado_01'
+        ord='station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01|view:Tela_Fancoil'
+        icon='module://icons/x16/device.png'/&gt;
+  … um node para cada fancoil …
+&lt;/node&gt;
+&lt;/nav&gt;</code></pre><button type="button" data-copy>Copiar</button></div>
+      <ol class="ex">
+        <li>O primeiro <code>node</code> é a página inicial. O <code>|view:Tela_Inicial</code> no fim do ORD escolhe qual vista abrir.</li>
+        <li>Os nodes de dentro viram os itens do menu lateral, um por fancoil.</li>
+        <li>Em <code>Services › UserService › admin</code>, troque o campo <b>Nav File</b> de <code>null</code> para <code>file:^Supermercado.nav</code>. No próximo login, o usuário cai direto na Tela_Inicial.</li>
+      </ol>
+      <details><summary>Ver o Supermercado.nav completo</summary><div class="cb"><pre><code data-src="nav"></code></pre><button type="button" data-copy>Copiar</button></div></details>
+    </div>
+    <div>
+      <figure><img src="img/p333.jpg" width="577" height="120" alt="Arquivo Supermercado.nav aberto no editor de texto do Workbench"><figcaption>O Supermercado.nav no editor de texto.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="w">Niagara é marca da Tridium e PowerB é da Mercato; este guia não é material oficial de nenhuma das duas. Clique em qualquer print para ampliar.</div></footer>
+
+<dialog id="zoom"><img id="zimg" alt=""><button type="button" id="zclose">Fechar</button></dialog>
+
+<script type="text/plain" id="src-fancoil"><?xml version="1.0" encoding="UTF-8"?>
+<!-- Niagara Presentation XML -->
+<px version="1.0" media="workbench:WbPxMedia">
+<import>
+  <module name="baja"/>
+  <module name="bajaui"/>
+  <module name="converters"/>
+  <module name="gx"/>
+  <module name="kitPx"/>
+</import>
+<content>
+<ScrollPane>
+  <CanvasPane name="content" viewSize="1000.0,620.0" scale="fitRatio" minScaleFactor="0.5" maxScaleFactor="1.0">
+    <Label layout="0.0,0.0,1000.0,620.0" background="#eef3f8" text=""/>
+    <Label layout="0.0,0.0,1000.0,70.0" background="#1f4e79" foreground="#ffffff" font="bold 20.0pt Tahoma" text="Supermercado Mercato - Fancoil MFC_Mercado_01 (Area de Vendas)"/>
+    <Label layout="40.0,90.0,500.0,30.0" foreground="#1f4e79" font="bold 14.0pt Tahoma" halign="left" text="Leituras"/>
+    <Label layout="60.0,130.0,260.0,32.0" font="12.0pt Tahoma" halign="left" text="Temperatura Ambiente"/>
+    <BoundLabel layout="330.0,130.0,200.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/TemperaturaAmbiente">
+        <ObjectToString name="text" format="%out.value% &#176;C"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <Label layout="60.0,175.0,260.0,32.0" font="12.0pt Tahoma" halign="left" text="Pressao"/>
+    <BoundLabel layout="330.0,175.0,200.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/Pressao">
+        <ObjectToString name="text" format="%out.value%"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <Label layout="60.0,220.0,260.0,32.0" font="12.0pt Tahoma" halign="left" text="Ventilador"/>
+    <BoundLabel layout="330.0,220.0,200.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/Ventilador">
+        <ObjectToString name="text" format="%out.value%"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <Label layout="60.0,265.0,260.0,32.0" font="12.0pt Tahoma" halign="left" text="VAG"/>
+    <BoundLabel layout="330.0,265.0,200.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/VAG">
+        <ObjectToString name="text" format="%out.value%"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <Label layout="60.0,310.0,260.0,32.0" font="12.0pt Tahoma" halign="left" text="Inversor"/>
+    <BoundLabel layout="330.0,310.0,200.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/Inversor">
+        <ObjectToString name="text" format="%out.value%"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <Label layout="40.0,365.0,560.0,30.0" foreground="#1f4e79" font="bold 14.0pt Tahoma" halign="left" text="Setpoints (clique com o botao direito no valor &gt; Set)"/>
+    <Label layout="60.0,405.0,260.0,32.0" font="12.0pt Tahoma" halign="left" text="Setpoint Refrigeracao"/>
+    <BoundLabel layout="330.0,405.0,200.0,32.0" background="#fff2cc" border="1.0 solid #bf9000" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/SetpointRefrig">
+        <ObjectToString name="text" format="%out.value% &#176;C"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <Label layout="60.0,450.0,260.0,32.0" font="12.0pt Tahoma" halign="left" text="Setpoint Pressao"/>
+    <BoundLabel layout="330.0,450.0,200.0,32.0" background="#fff2cc" border="1.0 solid #bf9000" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/SetpointPressao">
+        <ObjectToString name="text" format="%out.value%"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <Label layout="60.0,495.0,260.0,32.0" font="12.0pt Tahoma" halign="left" text="Modo (1 = Liga / 0 = Desliga)"/>
+    <BoundLabel layout="330.0,495.0,200.0,32.0" background="#fff2cc" border="1.0 solid #bf9000" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/Modo">
+        <ObjectToString name="text" format="%out.value%"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="620.0,130.0,320.0,50.0" background="#2e75b6" foreground="#ffffff" border="1.0 solid #1f4e79" font="bold 14.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Programacao/Agenda_MFC_Mercado_01" popupEnabled="false">
+        <ObjectToString name="text" format="Agenda de Funcionamento"/>
+      </BoundLabelBinding>
+      <PopupBinding ord="station:|slot:/Programacao/Agenda_MFC_Mercado_01" title="Agenda - MFC_Mercado_01" position="80.0,60.0" size="900.0,600.0"/>
+    </BoundLabel>
+    <BoundLabel layout="620.0,200.0,320.0,50.0" background="#c00000" foreground="#ffffff" border="1.0 solid #7f0000" font="bold 14.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Services/AlarmService/ConsoleRecipient" popupEnabled="false">
+        <ObjectToString name="text" format="Console de Alarmes"/>
+      </BoundLabelBinding>
+      <PopupBinding ord="station:|slot:/Services/AlarmService/ConsoleRecipient" title="Console de Alarmes" position="80.0,60.0" size="1000.0,600.0"/>
+    </BoundLabel>
+    <BoundLabel layout="620.0,270.0,320.0,50.0" background="#548235" foreground="#ffffff" border="1.0 solid #385723" font="bold 14.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Supermercado" hyperlink="station:|slot:/Supermercado" popupEnabled="false">
+        <ObjectToString name="text" format="Voltar a Tela Inicial"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <Label layout="620.0,350.0,340.0,28.0" font="11.0pt Tahoma" halign="left" text="Funcionamento: Seg a Sab, 08:00 as 21:00"/>
+    <Label layout="620.0,380.0,340.0,28.0" font="11.0pt Tahoma" halign="left" text="Alarme: Temperatura acima de 30 &#176;C"/>
+    <Label layout="620.0,410.0,340.0,28.0" font="11.0pt Tahoma" halign="left" text="Historico: temperatura a cada 2 minutos"/>
+  </CanvasPane>
+</ScrollPane>
+</content>
+</px></script>
+
+<script type="text/plain" id="src-inicial"><?xml version="1.0" encoding="UTF-8"?>
+<!-- Niagara Presentation XML -->
+<px version="1.0" media="workbench:WbPxMedia">
+<import>
+  <module name="baja"/>
+  <module name="bajaui"/>
+  <module name="converters"/>
+  <module name="gx"/>
+  <module name="kitPx"/>
+</import>
+<content>
+<ScrollPane>
+  <CanvasPane name="content" viewSize="1000.0,620.0" scale="fitRatio" minScaleFactor="0.5" maxScaleFactor="1.0">
+    <Label layout="0.0,0.0,1000.0,620.0" background="#eef3f8" text=""/>
+    <Label layout="0.0,0.0,1000.0,90.0" background="#1f4e79" text=""/>
+    <Label layout="20.0,12.0,170.0,66.0" background="#ffffff" foreground="#1f4e79" border="3.0 solid #f4b183" font="bold 22.0pt Tahoma" text="MERCATO"/>
+    <Label layout="210.0,8.0,770.0,46.0" foreground="#ffffff" font="bold 24.0pt Tahoma" halign="left" text="Supermercado Mercato - Climatizacao (HVAC)"/>
+    <Label layout="210.0,52.0,770.0,30.0" foreground="#dde8f3" font="12.0pt Tahoma" halign="left" text="Supervisao dos fancoils MFC - Modbus RTU (COM1, 38400 bps)"/>
+    <Label layout="40.0,110.0,460.0,30.0" foreground="#1f4e79" font="bold 15.0pt Tahoma" halign="left" text="Area de Vendas"/>
+    <BoundLabel layout="60.0,150.0,260.0,50.0" background="#2e75b6" foreground="#ffffff" border="1.0 solid #1f4e79" font="bold 13.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01" hyperlink="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01" popupEnabled="false" statusEffect="none">
+        <ObjectToString name="text" format="Fancoil MFC_Mercado_01"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="335.0,159.0,160.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/TemperaturaAmbiente">
+        <ObjectToString name="text" format="%out.value% &#176;C"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="60.0,215.0,260.0,50.0" background="#2e75b6" foreground="#ffffff" border="1.0 solid #1f4e79" font="bold 13.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_02" hyperlink="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_02" popupEnabled="false" statusEffect="none">
+        <ObjectToString name="text" format="Fancoil MFC_Mercado_02"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="335.0,224.0,160.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_02/points/TemperaturaAmbiente">
+        <ObjectToString name="text" format="%out.value% &#176;C"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="60.0,280.0,260.0,50.0" background="#2e75b6" foreground="#ffffff" border="1.0 solid #1f4e79" font="bold 13.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_03" hyperlink="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_03" popupEnabled="false" statusEffect="none">
+        <ObjectToString name="text" format="Fancoil MFC_Mercado_03"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="335.0,289.0,160.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_03/points/TemperaturaAmbiente">
+        <ObjectToString name="text" format="%out.value% &#176;C"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="60.0,345.0,260.0,50.0" background="#2e75b6" foreground="#ffffff" border="1.0 solid #1f4e79" font="bold 13.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_04" hyperlink="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_04" popupEnabled="false" statusEffect="none">
+        <ObjectToString name="text" format="Fancoil MFC_Mercado_04"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="335.0,354.0,160.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_04/points/TemperaturaAmbiente">
+        <ObjectToString name="text" format="%out.value% &#176;C"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <Label layout="540.0,110.0,440.0,30.0" foreground="#1f4e79" font="bold 15.0pt Tahoma" halign="left" text="Estoque"/>
+    <BoundLabel layout="560.0,150.0,260.0,50.0" background="#2e75b6" foreground="#ffffff" border="1.0 solid #1f4e79" font="bold 13.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Estoque_01" hyperlink="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Estoque_01" popupEnabled="false" statusEffect="none">
+        <ObjectToString name="text" format="Fancoil MFC_Estoque_01"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="835.0,159.0,150.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Estoque_01/points/TemperaturaAmbiente">
+        <ObjectToString name="text" format="%out.value% &#176;C"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="560.0,215.0,260.0,50.0" background="#2e75b6" foreground="#ffffff" border="1.0 solid #1f4e79" font="bold 13.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Estoque_02" hyperlink="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Estoque_02" popupEnabled="false" statusEffect="none">
+        <ObjectToString name="text" format="Fancoil MFC_Estoque_02"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="835.0,224.0,150.0,32.0" background="#ffffff" border="1.0 solid #7f7f7f" font="bold 12.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Estoque_02/points/TemperaturaAmbiente">
+        <ObjectToString name="text" format="%out.value% &#176;C"/>
+      </BoundLabelBinding>
+    </BoundLabel>
+    <BoundLabel layout="560.0,345.0,425.0,50.0" background="#c00000" foreground="#ffffff" border="1.0 solid #7f0000" font="bold 14.0pt Tahoma">
+      <BoundLabelBinding ord="station:|slot:/Services/AlarmService/ConsoleRecipient" popupEnabled="false" statusEffect="none">
+        <ObjectToString name="text" format="Console de Alarmes"/>
+      </BoundLabelBinding>
+      <PopupBinding ord="station:|slot:/Services/AlarmService/ConsoleRecipient" title="Console de Alarmes" position="80.0,60.0" size="1000.0,600.0"/>
+    </BoundLabel>
+    <Label layout="40.0,440.0,940.0,28.0" font="11.0pt Tahoma" halign="left" text="Clique em um fancoil para abrir a tela dele (leituras, setpoints e agenda)."/>
+    <Label layout="40.0,470.0,940.0,28.0" font="11.0pt Tahoma" halign="left" text="Funcionamento programado: segunda a sabado, das 08:00 as 21:00.  Alarme de temperatura alta: acima de 30 &#176;C."/>
+  </CanvasPane>
+</ScrollPane>
+</content>
+</px></script>
+
+<script type="text/plain" id="src-nav"><?xml version='1.0' encoding='UTF-8'?>
+
+<nav version='1.0'>
+
+<node name='Tela Inicial' ord='station:|slot:/Supermercado|view:Tela_Inicial' icon='module://icons/x16/home.png'>
+  <node name='Fancoil MFC_Mercado_01' ord='station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01|view:Tela_Fancoil' icon='module://icons/x16/device.png'/>
+  <node name='Fancoil MFC_Mercado_02' ord='station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_02|view:Tela_Fancoil' icon='module://icons/x16/device.png'/>
+  <node name='Fancoil MFC_Mercado_03' ord='station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_03|view:Tela_Fancoil' icon='module://icons/x16/device.png'/>
+  <node name='Fancoil MFC_Mercado_04' ord='station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_04|view:Tela_Fancoil' icon='module://icons/x16/device.png'/>
+  <node name='Fancoil MFC_Estoque_01' ord='station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Estoque_01|view:Tela_Fancoil' icon='module://icons/x16/device.png'/>
+  <node name='Fancoil MFC_Estoque_02' ord='station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Estoque_02|view:Tela_Fancoil' icon='module://icons/x16/device.png'/>
+</node>
+
+</nav></script>
+
+<script>
+{
+  for (const c of document.querySelectorAll('code[data-src]')) {
+    const s = document.getElementById('src-' + c.dataset.src);
+    if (s) c.textContent = s.textContent;
+  }
+
+  const P = 'station:|slot:/Drivers/ModbusAsyncNetwork/MFC_Mercado_01/points/';
+  const ex = {
+    bg: ['Fundo da tela', 'Um Label vazio do tamanho da folha inteira, com cor de fundo. Por ser a primeira linha do arquivo, é desenhado primeiro e fica atrás de tudo.'],
+    title: ['Título', 'Um Label com fundo azul-marinho, letra branca e fonte em negrito. É só texto fixo, sem ligação com a station.'],
+    head: ['Título de grupo', 'Um Label de texto fixo, alinhado à esquerda, que separa as leituras dos setpoints.'],
+    name: ['Nome da variável', 'Um Label de texto fixo. Ele só informa ao operador o que é o valor ao lado.'],
+    val: ['Valor ao vivo', 'Um BoundLabel amarrado ao ponto pelo ORD. O ObjectToString escreve o valor atual no lugar de %out.value%.'],
+    sp: ['Setpoint editável', 'Mesmo BoundLabel, com fundo amarelo. Como o ponto é NumericWritable, o botão direito oferece o Set para mudar o valor.'],
+    pop: ['Botão com popup', 'BoundLabel com texto fixo e um PopupBinding: o clique abre o componente do ord numa janela por cima.'],
+    link: ['Botão de navegação', 'BoundLabel com hyperlink: o clique troca a tela atual pela vista padrão de /Supermercado, que é a Tela_Inicial.'],
+    info: ['Texto informativo', 'Label de texto fixo, só para orientar o operador.']
+  };
+  const rows = [['Temperatura Ambiente','TemperaturaAmbiente',130,' &#176;C'],['Pressao','Pressao',175,''],['Ventilador','Ventilador',220,''],['VAG','VAG',265,''],['Inversor','Inversor',310,'']];
+  const sps = [['Setpoint Refrigeracao','SetpointRefrig',405,' &#176;C'],['Setpoint Pressao','SetpointPressao',450,''],['Modo (1 = Liga / 0 = Desliga)','Modo',495,'']];
+  const L = (x,y,w,h) => `${x}.0,${y}.0,${w}.0,${h}.0`;
+  const bound = (lay, bg, bd, pt, fmt) => `<BoundLabel layout="${lay}" background="${bg}" border="1.0 solid ${bd}" font="bold 12.0pt Tahoma">\n  <BoundLabelBinding ord="${P}${pt}">\n    <ObjectToString name="text" format="%out.value%${fmt}"/>\n  </BoundLabelBinding>\n</BoundLabel>`;
+  const lab = (lay, t, extra) => `<Label layout="${lay}" ${extra || 'font="12.0pt Tahoma" halign="left"'} text="${t}"/>`;
+
+  const els = [
+    {k:'title', r:[0,0,1000,70], t:'Supermercado Mercato - Fancoil MFC_Mercado_01 (Area de Vendas)', s:{background:'#1f4e79',color:'#fff',fontSize:'1.8cqw'},
+     x: lab(L(0,0,1000,70), 'Supermercado Mercato - Fancoil MFC_Mercado_01 (Area de Vendas)', 'background="#1f4e79" foreground="#ffffff" font="bold 20.0pt Tahoma"')},
+    {k:'head', r:[40,90,500,30], t:'Leituras', c:'l h', x: lab(L(40,90,500,30), 'Leituras', 'foreground="#1f4e79" font="bold 14.0pt Tahoma" halign="left"')},
+    {k:'head', r:[40,365,560,30], t:'Setpoints (clique com o botao direito no valor > Set)', c:'l h', x: lab(L(40,365,560,30), 'Setpoints (clique com o botao direito no valor &gt; Set)', 'foreground="#1f4e79" font="bold 14.0pt Tahoma" halign="left"')}
+  ];
+  for (const [n,p,y,f] of rows) {
+    els.push({k:'name', r:[60,y,260,32], t:n, c:'l', x: lab(L(60,y,260,32), n)});
+    els.push({k:'val', r:[330,y,200,32], t:'23,5' + (f ? ' °C' : ''), s:{background:'#fff',border:'1px solid #7f7f7f'}, x: bound(L(330,y,200,32), '#ffffff', '#7f7f7f', p, f)});
+  }
+  for (const [n,p,y,f] of sps) {
+    els.push({k:'name', r:[60,y,260,32], t:n, c:'l', x: lab(L(60,y,260,32), n)});
+    els.push({k:'sp', r:[330,y,200,32], t:(p === 'Modo' ? '1' : '23,0') + (f ? ' °C' : ''), s:{background:'#fff2cc',border:'1px solid #bf9000'}, x: bound(L(330,y,200,32), '#fff2cc', '#bf9000', p, f)});
+  }
+  const btn = (y, bg, bd, txt, inner) => `<BoundLabel layout="${L(620,y,320,50)}" background="${bg}" foreground="#ffffff" border="1.0 solid ${bd}" font="bold 14.0pt Tahoma">\n${inner}\n</BoundLabel>`;
+  els.push({k:'pop', r:[620,130,320,50], t:'Agenda de Funcionamento', s:{background:'#2e75b6',color:'#fff'},
+    x: btn(130, '#2e75b6', '#1f4e79', '', '  <BoundLabelBinding ord="station:|slot:/Programacao/Agenda_MFC_Mercado_01" popupEnabled="false">\n    <ObjectToString name="text" format="Agenda de Funcionamento"/>\n  </BoundLabelBinding>\n  <PopupBinding ord="station:|slot:/Programacao/Agenda_MFC_Mercado_01" title="Agenda - MFC_Mercado_01" position="80.0,60.0" size="900.0,600.0"/>')});
+  els.push({k:'pop', r:[620,200,320,50], t:'Console de Alarmes', s:{background:'#c00000',color:'#fff'},
+    x: btn(200, '#c00000', '#7f0000', '', '  <BoundLabelBinding ord="station:|slot:/Services/AlarmService/ConsoleRecipient" popupEnabled="false">\n    <ObjectToString name="text" format="Console de Alarmes"/>\n  </BoundLabelBinding>\n  <PopupBinding ord="station:|slot:/Services/AlarmService/ConsoleRecipient" title="Console de Alarmes" position="80.0,60.0" size="1000.0,600.0"/>')});
+  els.push({k:'link', r:[620,270,320,50], t:'Voltar a Tela Inicial', s:{background:'#548235',color:'#fff'},
+    x: btn(270, '#548235', '#385723', '', '  <BoundLabelBinding ord="station:|slot:/Supermercado" hyperlink="station:|slot:/Supermercado" popupEnabled="false">\n    <ObjectToString name="text" format="Voltar a Tela Inicial"/>\n  </BoundLabelBinding>')});
+  [['Funcionamento: Seg a Sab, 08:00 as 21:00',350],['Alarme: Temperatura acima de 30 °C',380],['Historico: temperatura a cada 2 minutos',410]].forEach(([t,y]) =>
+    els.push({k:'info', r:[620,y,340,28], t, c:'l', x: lab(L(620,y,340,28), t.replace('°','&#176;'), 'font="11.0pt Tahoma" halign="left"')}));
+
+  const cv = document.getElementById('cv');
+  const exT = document.getElementById('exT'), exP = document.getElementById('exP'), exC = document.getElementById('exC');
+  const show = (e, d) => {
+    for (const o of cv.children) o.classList.remove('on');
+    d.classList.add('on');
+    exT.textContent = ex[e.k][0];
+    exP.textContent = ex[e.k][1] + ' Posição: x ' + e.r[0] + ', y ' + e.r[1] + ', largura ' + e.r[2] + ', altura ' + e.r[3] + '.';
+    exC.textContent = e.x;
+  };
+  els.forEach(e => {
+    const d = document.createElement('div');
+    const [x,y,w,h] = e.r;
+    Object.assign(d.style, {left: x/10 + '%', top: y/6.2 + '%', width: w/10 + '%', height: h/6.2 + '%'}, e.s || {});
+    if (e.c) d.className = e.c;
+    d.textContent = e.t;
+    d.tabIndex = 0;
+    d.setAttribute('role', 'button');
+    d.addEventListener('click', () => show(e, d));
+    d.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); show(e, d); } });
+    cv.appendChild(d);
+  });
+  const first = els.findIndex(e => e.k === 'val');
+  show(els[first], cv.children[first]);
+
+  for (const b of document.querySelectorAll('[data-copy]')) {
+    b.addEventListener('click', async () => {
+      const t = b.parentElement.querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado'; }
+      catch { b.textContent = 'Selecione e copie'; }
+      setTimeout(() => { b.textContent = 'Copiar'; }, 1800);
+    });
+  }
+
+  const dlg = document.getElementById('zoom'), zimg = document.getElementById('zimg');
+  for (const im of document.querySelectorAll('figure img, .shot')) {
+    im.addEventListener('click', () => { zimg.src = im.src; zimg.alt = im.alt; try { dlg.showModal(); } catch {} });
+  }
+  document.getElementById('zclose').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+}
+</script>
+</body>
+</html>
