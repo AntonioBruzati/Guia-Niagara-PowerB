@@ -111,7 +111,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
         <div><b>30 °C</b><span>limite do alarme</span></div>
       </div>
     </div>
-    <img class="shot" src="img/p260.jpg" width="552" height="307" alt="Tela inicial do supervisório: logo Mercato, título Climatização HVAC, quatro botões de fancoils da área de vendas, dois do estoque, temperaturas e botão vermelho do console de alarmes">
+    <img class="shot" src="img/p260.jpg" width="920" height="506" alt="Tela inicial do supervisório: logo Mercato, título Climatização HVAC, quatro botões de fancoils da área de vendas, dois do estoque, temperaturas e botão vermelho do console de alarmes">
   </div>
 </header>
 
@@ -195,8 +195,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
       </table>
     </div>
     <div>
-      <figure><img src="img/p022.jpg" width="590" height="344" alt="Property Sheet da ModbusAsyncNetwork mostrando Serial Port Config ainda com none, 9600"><figcaption>Antes: a rede nova vem sem porta e a 9600.</figcaption></figure>
-      <figure><img src="img/p024.jpg" width="413" height="147" alt="Serial Port Config com Port Name COM1 e Baud Rate Baud38400"><figcaption>Depois: COM1 e Baud38400.</figcaption></figure>
+      <figure><img src="img/p022.jpg" width="670" height="482" alt="Property Sheet da ModbusAsyncNetwork com Serial Port Config em COM1, Baud38400, Data Bits8, Stop Bit1, Parity None e Modbus Data Mode Rtu"><figcaption>A rede configurada: COM1, 38400, 8N1 e modo RTU.</figcaption></figure>
     </div>
   </div>
 </div></section>
@@ -220,7 +219,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
       </table>
       <p>Monte o primeiro fancoil completo (pontos, alarme, histórico). Depois faça os outros cinco <b>duplicando</b> o primeiro e trocando o nome e o endereço. Economiza tempo e mantém o padrão, mas confira cada cópia.</p>
     </div>
-    <figure><img src="img/p096.jpg" width="438" height="90" alt="Device MFC_Estoque_01 com Device Address 5"><figcaption>O MFC_Estoque_01 recebendo o endereço 5.</figcaption></figure>
+    <figure><img src="img/p096.jpg" width="490" height="216" alt="Device Manager da rede Modbus com os seis fancoils e os endereços de 1 a 6"><figcaption>Os 6 fancoils no Device Manager, com os endereços de 1 a 6.</figcaption></figure>
   </div>
 </div></section>
 
@@ -248,7 +247,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
       <figure><img src="img/p041.jpg" width="438" height="126" alt="Configuração do ponto TemperaturaAmbiente: Numeric Point, Decimal 0, Holding, Float Type"><figcaption>TemperaturaAmbiente: endereço 0, Holding, Float.</figcaption></figure>
       <figure><img src="img/p052.jpg" width="511" height="161" alt="Setpoints SetpointRefrig no endereço 100 e SetpointPressao no endereço 110, ambos Numeric Writable Float"><figcaption>Os dois setpoints como Numeric Writable.</figcaption></figure>
     </div>
-    <figure><img src="img/p055.jpg" width="595" height="172" alt="Lista de pontos do MFC_Mercado_01 no Database do Point Manager com os 8 pontos"><figcaption>Os 8 pontos prontos no MFC_Mercado_01.</figcaption></figure>
+    <figure><img src="img/p055.jpg" width="490" height="270" alt="Lista de pontos do MFC_Mercado_01 no Database do Point Manager com os 8 pontos"><figcaption>Os 8 pontos do MFC_Mercado_01. O <code>@ 10</code> no Modo mostra que quem comanda é a agenda, pela entrada In10.</figcaption></figure>
   </div>
 </div></section>
 
@@ -305,7 +304,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
       <p>Nas telas, as agendas são editadas <b>por popup</b>: não há uma tela própria para elas, e o caminho é o botão "Agenda de Funcionamento" na tela de cada fancoil.</p>
     </div>
     <div>
-      <figure><img src="img/p318.jpg" width="540" height="310" alt="Agenda semanal no navegador com blocos verdes de segunda a sábado das 08:00 às 21:00 e valor 1,0"><figcaption>A agenda aberta pelo popup no navegador: blocos de seg a sáb, 08:00–21:00.</figcaption></figure>
+      <figure><img src="img/p318.jpg" width="884" height="587" alt="Agenda semanal com blocos verdes de segunda a sábado das 08:00 às 21:00 e valor 1,0"><figcaption>A agenda aberta pelo popup: blocos de seg a sáb, 08:00–21:00, e 0,0 no resto do tempo.</figcaption></figure>
       <figure><img src="img/p125.jpg" width="697" height="146" alt="Lista das seis agendas NumericSchedule na pasta Programacao"><figcaption>As seis agendas na pasta Programacao.</figcaption></figure>
       <figure><img src="img/p141.jpg" width="310" height="257" alt="Janela de link com Out da Agenda_MFC_Mercado_02 ligado a In10 do Modo"><figcaption>O link Out → In10 do Modo.</figcaption></figure>
     </div>
@@ -331,7 +330,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
     </div>
     <div>
       <figure><img src="img/p162.jpg" width="408" height="90" alt="Janela New Px View com View Name Tela_Fancoil e Px File file:^px/Fancoil.px"><figcaption>Criando a vista Tela_Fancoil apontando para o Fancoil.px.</figcaption></figure>
-      <figure><img src="img/p214.jpg" width="986" height="384" alt="Editor de texto do Workbench mostrando o XML do Fancoil.px"><figcaption>O Fancoil.px aberto no editor de texto do Workbench, ainda no começo.</figcaption></figure>
+      <figure><img src="img/p214.jpg" width="1262" height="288" alt="Editor de texto do Workbench mostrando o XML do Fancoil.px"><figcaption>O começo do Fancoil.px no editor de texto do Workbench.</figcaption></figure>
     </div>
   </div>
 </div></section>
@@ -419,7 +418,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
 &lt;/BoundLabel&gt;</code></pre><button type="button" data-copy>Copiar</button></div>
       <p>É o mesmo BoundLabel, só com fundo amarelo para o operador perceber que ali dá para mexer. O que torna o valor editável é o ponto ser um <b>NumericWritable</b>: o Niagara oferece os comandos dele no clique com o botão direito. Para mudar o setpoint, clique com o botão direito no valor, escolha <b>Set</b> e digite o número novo.</p>
     </div>
-    <figure><img src="img/p262.jpg" width="552" height="346" alt="Menu de botão direito sobre o setpoint mostrando Emergency Override, Emergency Auto, Override, Auto e Set"><figcaption>Botão direito no setpoint: os comandos do NumericWritable, com o Set por último.</figcaption></figure>
+    <figure><img src="img/p262.jpg" width="920" height="570" alt="Menu de botão direito sobre o setpoint mostrando Emergency Override, Emergency Auto, Override, Auto e Set"><figcaption>Botão direito no setpoint: os comandos do NumericWritable, com o Set por último.</figcaption></figure>
   </div>
 
   <h3>6. Botão que abre popup</h3>
@@ -437,8 +436,8 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
     <li>O botão vermelho "Console de Alarmes" é igual, só que o ord aponta para <code>station:|slot:/Services/AlarmService/ConsoleRecipient</code>.</li>
   </ol>
   <div class="two">
-    <figure><img src="img/p240.jpg" width="531" height="356" alt="Popup Agenda - MFC_Mercado_01 aberto por cima da tela do fancoil com o calendário da agenda"><figcaption>O popup da agenda aberto por cima da tela.</figcaption></figure>
-    <figure><img src="img/p241.jpg" width="592" height="356" alt="Popup Console de Alarmes com o AX Alarm Console vazio"><figcaption>O popup do console de alarmes (vazio porque nenhum alarme disparou).</figcaption></figure>
+    <figure><img src="img/p240.jpg" width="884" height="587" alt="Popup Agenda - MFC_Mercado_01 na aba Properties, com o calendário e a Default Output 0,0"><figcaption>O popup da agenda, na aba Properties: calendário e Default Output.</figcaption></figure>
+    <figure><img src="img/p241.jpg" width="984" height="587" alt="Popup Console de Alarmes com o AX Alarm Console vazio"><figcaption>O popup do console de alarmes (vazio porque nenhum alarme disparou).</figcaption></figure>
   </div>
 
   <h3>7. Botão que navega para outra tela</h3>
@@ -451,8 +450,8 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
   <h3>8. Uma tela para cada fancoil</h3>
   <p class="txt">As seis telas de fancoil são cópias do mesmo arquivo. Só mudam o título e o nome do fancoil dentro dos ORDs (por exemplo, <code>MFC_Mercado_01</code> vira <code>MFC_Estoque_02</code>). Cada fancoil tem a sua vista <code>Tela_Fancoil</code> apontando para o seu arquivo.</p>
   <div class="two">
-    <figure><img src="img/p239.jpg" width="552" height="345" alt="Tela do fancoil MFC_Mercado_01 no Workbench com leituras, setpoints e três botões"><figcaption>Resultado: a Tela_Fancoil do MFC_Mercado_01 no Workbench.</figcaption></figure>
-    <figure><img src="img/p260.jpg" width="552" height="307" alt="Tela inicial com logo Mercato e botões para os seis fancoils"><figcaption>Resultado: a Tela_Inicial, com um botão e a temperatura de cada fancoil.</figcaption></figure>
+    <figure><img src="img/p239.jpg" width="920" height="570" alt="Tela do fancoil MFC_Mercado_01 no Workbench com leituras, setpoints e três botões"><figcaption>Resultado: a Tela_Fancoil do MFC_Mercado_01 no Workbench.</figcaption></figure>
+    <figure><img src="img/p260.jpg" width="920" height="506" alt="Tela inicial com logo Mercato e botões para os seis fancoils"><figcaption>Resultado: a Tela_Inicial, com um botão e a temperatura de cada fancoil.</figcaption></figure>
   </div>
 
   <details><summary>Ver o Fancoil.px completo</summary><div class="cb"><pre><code data-src="fancoil"></code></pre><button type="button" data-copy>Copiar</button></div></details>
@@ -485,7 +484,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14.5px}
       <details><summary>Ver o Supermercado.nav completo</summary><div class="cb"><pre><code data-src="nav"></code></pre><button type="button" data-copy>Copiar</button></div></details>
     </div>
     <div>
-      <figure><img src="img/p333.jpg" width="577" height="120" alt="Arquivo Supermercado.nav aberto no editor de texto do Workbench"><figcaption>O Supermercado.nav no editor de texto.</figcaption></figure>
+      <figure><img src="img/p333.jpg" width="1122" height="190" alt="Arquivo Supermercado.nav aberto no editor de texto do Workbench"><figcaption>O Supermercado.nav no editor de texto.</figcaption></figure>
     </div>
   </div>
 </div></section>
