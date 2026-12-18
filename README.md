@@ -2,7 +2,7 @@
 
 Guia ilustrado, para iniciantes em automação predial, de como programar uma station que supervisiona 6 fancoils por Modbus RTU.
 
-**[Abrir o guia](https://antoniobruzati.github.io/guia-niagara-powerb/)**
+**[Abrir o guia](https://antoniobruzati.github.io/Guia-Niagara-PowerB/)**
 
 ![Tela inicial do supervisório](img/p260.jpg)
 
